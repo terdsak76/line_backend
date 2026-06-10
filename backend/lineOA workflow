@@ -1,0 +1,127 @@
+You must register the webhook URL in the LINE Developer Console.
+
+Step 1: Create a LINE Messaging API Channel
+
+Go to:
+
+LINE Developers Console
+
+Create a Provider
+Create a Messaging API Channel
+Link it to your LINE Official Account
+
+You will get:
+Channel ID   2009280596
+Channel Secret  3bea6398906840d290a5743c9b2e83fd
+Channel Access Token
+Y3iv2Tz5PVZMYiTCyEn8uDOLVuTHv777tWBPFFL54jLjzT4AxxAz5zf1Ve9VKzAuol2cUlXPCgK6+ncO2PmNKXr0NKYjBh0Mv04eWqXciDKHe2yeNrEZZMmxkvcllRQakg3X2Jhz5PNDVY/wOGqdQAdB04t89/1O/w1cDnyilFU=
+
+Step 2: Deploy Your FastAPI API
+
+Your webhook must be accessible from the internet.
+
+Example:
+http://127.0.0.1:8000
+
+
+For testing, you can use ngrok:
+
+ngrok http 8000
+
+Example URL:
+
+https://pandemic-quality-preview.ngrok-free.dev
+
+
+Step 3: Configure Webhook URL
+
+In the LINE Developers Console:
+
+Messaging API
+    ↓
+Webhook settings
+    ↓
+Webhook URL
+
+Enter:
+
+https://abc123.ngrok-free.app/line/webhook
+
+Then:
+
+✓ Use webhook = Enabled
+✓ Verify
+When you click Verify, LINE sends a test request to your FastAPI endpoint.
+
+Step 4: Receive Events
+
+Once enabled, whenever a driver:
+
+Adds your OA as friend
+Sends a message
+Clicks certain buttons
+Uses postback actions
+
+LINE sends an HTTPS POST request to:
+POST /line/webhook
+Example payload:
+
+{
+  "destination":"xxxxxxxx",
+  "events":[
+    {
+      "type":"follow",
+      "source":{
+        "type":"user",
+        "userId":"U1234567890abcdef"
+      }
+    }
+  ]
+}
+
+Your FastAPI receives it:
+
+@app.post("/line/webhook")
+async def webhook(request: Request):
+
+    body = await request.json()
+
+    print(body)
+
+    return "OK"
+
+Console output:
+
+{
+  "events":[
+    {
+      "type":"follow",
+      "source":{
+        "userId":"U1234567890abcdef"
+      }
+    }
+  ]
+}
+
+Now you have the driver's LINE User ID.
+
+Step 5: Store User ID in PostgreSQL
+
+A common approach is to save the user ID when the driver first follows the OA.
+
+@app.post("/line/webhook")
+async def webhook(request: Request):
+
+    body = await request.json()
+
+    for event in body["events"]:
+
+        if event["type"] == "follow":
+
+            user_id = event["source"]["userId"]
+
+            print("New driver:", user_id)
+
+            # save to PostgreSQL
+
+    return "OK"

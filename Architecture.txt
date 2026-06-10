@@ -1,0 +1,38 @@
++------------------+
+| Dispatch System  |
+| (FastAPI)        |
++--------+---------+
+         |
+         | Create Job
+         v
++------------------+
+| PostgreSQL       |
+| jobs table       |
++--------+---------+
+         |
+         | Push Message
+         v
++------------------+
+| LINE Messaging   |
+| API + LIFF       |
++--------+---------+
+         |
+         | Driver taps Accept/Reject
+         v
++------------------+
+| FastAPI API      |
+| /jobs/respond    |
++--------+---------+
+         |
+         | Update
+         v
++------------------+
+| PostgreSQL       |
++--------+---------+
+         |
+         | WebSocket
+         v
++------------------+
+| React Command    |
+| Center Dashboard |
++------------------+
